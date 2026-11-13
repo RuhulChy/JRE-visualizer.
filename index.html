@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>A Real-Time JRE Visualizer, Metaspace, Heap, Stack & GC</title>
   <meta name="description"
     content="A Java Runtime Environment memory visualizer. Inspect Metaspace, Heap, Stack, and Garbage Collection in real time.">
@@ -21,10 +21,13 @@
 
 <body>
 
-  <!-- ========================================================================= -->
-  <!-- 1. LANDING SECTION: Static Retro Computer Hero & Ambient Grain            -->
-  <!-- ========================================================================= -->
-  <section class="landing-scroll-track" id="landing-section">
+  <!-- Main Landmark Page Content -->
+  <main>
+
+    <!-- ========================================================================= -->
+    <!-- 1. LANDING SECTION: Static Retro Computer Hero & Ambient Grain            -->
+    <!-- ========================================================================= -->
+    <section class="landing-scroll-track" id="landing-section">
     <!-- Fog Patches: very large, soft, low-contrast (#E6F2FB and #A9D2EE) -->
     <div class="landing-fog fog-1"></div>
     <div class="landing-fog fog-2"></div>
@@ -87,11 +90,11 @@
       </div>
 
       <!-- Scroll hint at bottom of landing -->
-      <div class="scroll-scrub-indicator" id="scroll-scrub-indicator">
-        <div class="scrub-label">
+      <a href="#dashboard-section" class="scroll-scrub-indicator" id="scroll-scrub-indicator">
+        <span class="scrub-label">
           <span>Scroll to the visualiser</span>
-        </div>
-      </div>
+        </span>
+      </a>
 
     </div>
   </section>
@@ -100,10 +103,10 @@
   <!-- ========================================================================= -->
   <!-- 2. DASHBOARD SECTION: All 4 Components Visible Simultaneously (1-Screen)  -->
   <!-- ========================================================================= -->
-  <main class="dashboard-section" id="dashboard-section">
+  <section class="dashboard-section" id="dashboard-section">
 
     <!-- Dashboard Top Control & Preset Toolbar -->
-    <section class="dashboard-toolbar-card" aria-label="Visualizer Controls">
+    <header class="dashboard-toolbar-card" aria-label="Visualizer Controls">
       <div class="toolbar-left">
         <div class="dashboard-title-pill">
           <svg class="pixel-coffee-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"
@@ -176,7 +179,7 @@
           </button>
         </div>
       </div>
-    </section>
+    </header>
 
     <!-- Side-by-Side Viewport Layout (Editor Left, Metaspace + Heap + Stack Right)
          Guarantees ALL components are simultaneously visible on screen without scrolling! -->
@@ -188,7 +191,7 @@
       <section class="dashboard-box editor-box-container" id="box-editor" aria-label="Java Code Editor">
         <div class="box-header">
           <div class="box-title-group">
-            <span class="box-title">Java Source Editor</span>
+            <h2 class="box-title">Java Source Editor</h2>
             <span class="file-name-badge">Main.java</span>
           </div>
 
@@ -211,7 +214,7 @@
             <div class="editor-content-wrap">
               <pre class="editor-highlight-layer" id="editor-highlight" aria-hidden="true"></pre>
               <textarea id="code-input" class="code-textarea" spellcheck="false" autocomplete="off" autocorrect="off"
-                autocapitalize="off"
+                autocapitalize="off" aria-label="Java source code editor"
                 placeholder="// Type Java code here to see Metaspace, Heap, and Stack update live..."></textarea>
             </div>
           </div>
@@ -244,7 +247,7 @@
         <section class="dashboard-box metaspace-box-container" id="box-metaspace" aria-label="Metaspace Area">
           <div class="box-header">
             <div class="box-title-group">
-              <span class="box-title">Metaspace</span>
+              <h2 class="box-title">Metaspace</h2>
             </div>
 
             <div class="box-header-meta">
@@ -260,7 +263,7 @@
             <div class="metaspace-classes-list" id="metaspace-classes-container"></div>
           </div>
 
-          <div class="box-footer-bar compact-footer">
+          <footer class="box-footer-bar compact-footer">
             <div class="memory-stat-pill">
               <span class="stat-dot meta"></span>
               <span class="stat-text">Classes: <strong id="meta-class-count">2</strong></span>
@@ -268,14 +271,14 @@
             <div class="memory-stat-pill">
               <span class="stat-text">Statics: <strong id="meta-static-count">1</strong></span>
             </div>
-          </div>
+          </footer>
         </section>
 
         <!-- Box 2: Heap (Middle) -->
         <section class="dashboard-box heap-box-container" id="box-heap" aria-label="Heap Memory Area">
           <div class="box-header">
             <div class="box-title-group">
-              <span class="box-title">Heap</span>
+              <h2 class="box-title">Heap</h2>
             </div>
 
             <div class="box-header-meta">
@@ -290,7 +293,7 @@
             <div class="heap-objects-grid" id="heap-objects-container"></div>
           </div>
 
-          <div class="box-footer-bar compact-footer">
+          <footer class="box-footer-bar compact-footer">
             <div class="memory-stat-pill">
               <span class="stat-dot heap-live"></span>
               <span class="stat-text">Active: <strong id="heap-active-count">0</strong></span>
@@ -299,7 +302,7 @@
               <span class="stat-dot heap-dead"></span>
               <span class="stat-text">Garbage: <strong id="heap-garbage-count">0</strong></span>
             </div>
-          </div>
+          </footer>
         </section>
 
       </div>
@@ -308,7 +311,7 @@
       <section class="dashboard-box stack-box-container" id="box-stack" aria-label="JVM Call Stack Area">
         <div class="box-header">
           <div class="box-title-group">
-            <span class="box-title">Stack</span>
+            <h2 class="box-title">Stack</h2>
           </div>
 
           <div class="box-header-meta">
@@ -323,17 +326,19 @@
           <div class="stack-frames-track" id="stack-frames-container"></div>
         </div>
 
-        <div class="box-footer-bar compact-footer">
+        <footer class="box-footer-bar compact-footer">
           <div class="memory-stat-pill">
             <span class="stat-dot stack-dot"></span>
             <span class="stat-text">Active LVA: <strong id="stack-lva-count">0</strong></span>
           </div>
-        </div>
+        </footer>
       </section>
 
     </div>
 
-  </main>
+  </section>
+
+</main>
 
   <!-- ========================================================================= -->
   <!-- 3. AMBIENT GC INDICATOR (Bottom Right Corner)                             -->

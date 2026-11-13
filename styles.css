@@ -2828,3 +2828,242 @@ button,
   color: #1F5F8B !important;
   margin-top: 8px;
 }
+
+
+/* ==========================================================================
+   SEMANTIC ELEMENT RESETS & RESPONSIVE LAYOUT
+   ========================================================================== */
+
+/* 1. Semantic Tag Resets */
+h2.box-title {
+  margin: 0;
+  padding: 0;
+  font-weight: 400;
+  font-family: 'Press Start 2P', monospace !important;
+  font-size: 12px !important;
+  line-height: 1.6 !important;
+}
+
+a.scroll-scrub-indicator {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+}
+
+/* Global prevention of horizontal scroll */
+html, body {
+  overflow-x: hidden !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* 2. Responsive Breakpoint: max-width 900px */
+@media (max-width: 900px) {
+  /* Landing: Stack text, computer image, and name tags in one column */
+  .landing-scroll-track {
+    height: auto !important;
+    min-height: 100vh !important;
+  }
+
+  .landing-sticky-viewport {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .hero-overlay-content {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 32px !important;
+    height: auto !important;
+    padding: 60px 20px 80px 20px !important;
+  }
+
+  .hero-text-block {
+    max-width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+  }
+
+  .hero-cta-row {
+    justify-content: center !important;
+  }
+
+  .hero-image-wrap {
+    position: relative !important;
+    right: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 480px !important;
+    height: auto !important;
+    margin: 0 auto !important;
+  }
+
+  .hero-retro-img {
+    width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+  }
+
+  .floating-cards-column {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 24px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    position: static !important;
+  }
+
+  .name-tag {
+    width: min(300px, 100%) !important;
+    box-sizing: border-box !important;
+  }
+
+  a.scroll-scrub-indicator {
+    position: relative !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    margin-top: 24px !important;
+  }
+
+  /* Dashboard: Single column in order (editor, Metaspace, Heap, Stack) */
+  .dashboard-section {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .jre-dashboard-grid.viewport-fit {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .right-stacked-boxes {
+    display: contents !important;
+  }
+
+  #box-editor {
+    order: 1 !important;
+    min-height: 320px !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  #box-metaspace {
+    order: 2 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  #box-heap {
+    order: 3 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  #box-stack {
+    order: 4 !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  .dashboard-box {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .editor-workspace {
+    min-height: 220px !important;
+  }
+
+  .editor-body {
+    min-height: 200px !important;
+  }
+
+  .editor-content-wrap {
+    min-height: 180px !important;
+    height: 200px !important;
+  }
+
+  .box-content-scroll {
+    max-height: 300px !important;
+    overflow-y: auto !important;
+  }
+
+  /* Toolbar buttons wrap onto a second row */
+  .dashboard-toolbar-card {
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    height: auto !important;
+  }
+
+  .toolbar-left,
+  .toolbar-right {
+    width: 100% !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .execution-controls-group {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  /* GC indicator: fixed at bottom right with smaller width and text wrapping */
+  .ambient-gc-status-container {
+    position: fixed !important;
+    bottom: 12px !important;
+    right: 12px !important;
+    max-width: calc(100vw - 24px) !important;
+    z-index: 90 !important;
+  }
+
+  .gc-indicator-content {
+    max-width: 240px !important;
+    padding: 6px 8px !important;
+    gap: 6px !important;
+    box-sizing: border-box !important;
+  }
+
+  .gc-status-text {
+    font-size: 7px !important;
+    line-height: 1.4 !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+}
+
+/* 3. Responsive Breakpoint: max-width 480px */
+@media (max-width: 480px) {
+  .dashboard-section {
+    padding: 16px !important;
+    padding-bottom: 72px !important;
+  }
+
+  .hero-overlay-content {
+    padding: 40px 16px 60px 16px !important;
+  }
+
+  .jre-dashboard-grid.viewport-fit {
+    gap: 12px !important;
+  }
+
+  .pill-btn-ctrl {
+    padding: 6px 10px !important;
+    font-size: 9px !important;
+  }
+
+  .preset-select {
+    font-size: 9px !important;
+    padding: 4px 22px 4px 8px !important;
+  }
+}
