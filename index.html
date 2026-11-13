@@ -41,7 +41,7 @@
 
         <!-- Center/Left Hero Typography -->
         <div class="hero-text-block">
-          <h1 class="glossy-headline">A Real-Time JRE Visualizer.</h1>
+          <h1 class="glossy-headline">A Real-Time JVM Visualiser.</h1>
           <p class="glossy-subline">Happy Learning.</p>
           <p class="hero-description">Write Java and watch Metaspace, the stack and the heap change as you type.</p>
 
@@ -53,7 +53,7 @@
                   <polygon points="5 3 19 12 5 21 5 3"></polygon>
                 </svg>
               </span>
-              <span>Explore the Visualizer</span>
+              <span>Explore the Visualiser</span>
             </button>
           </div>
         </div>
@@ -106,11 +106,17 @@
     <section class="dashboard-toolbar-card" aria-label="Visualizer Controls">
       <div class="toolbar-left">
         <div class="dashboard-title-pill">
-          <svg class="pixel-coffee-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="2" y="1" width="2" height="2" fill="#F9C62C"/><rect x="6" y="0" width="2" height="2" fill="#F9C62C"/><rect x="2" y="4" width="10" height="2" fill="#131313"/><rect x="2" y="6" width="10" height="8" fill="#FFFFFF" stroke="#131313" stroke-width="1"/><rect x="12" y="6" width="3" height="4" fill="#FFFFFF" stroke="#131313" stroke-width="1"/><rect x="4" y="14" width="8" height="2" fill="#131313"/>
+          <svg class="pixel-coffee-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"
+            xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2" y="1" width="2" height="2" fill="#F9C62C" />
+            <rect x="6" y="0" width="2" height="2" fill="#F9C62C" />
+            <rect x="2" y="4" width="10" height="2" fill="#131313" />
+            <rect x="2" y="6" width="10" height="8" fill="#FFFFFF" stroke="#131313" stroke-width="1" />
+            <rect x="12" y="6" width="3" height="4" fill="#FFFFFF" stroke="#131313" stroke-width="1" />
+            <rect x="4" y="14" width="8" height="2" fill="#131313" />
           </svg>
           <span class="live-dot-pulse"></span>
-          <span class="toolbar-title-text">JRE 21 Visualizer</span>
+          <span class="toolbar-title-text">JRE 21 Visualiser</span>
         </div>
 
         <!-- Presets Selector Dropdown -->
@@ -300,30 +306,30 @@
 
       <!-- Box 3: Stack (Below Editor, spanning full width) -->
       <section class="dashboard-box stack-box-container" id="box-stack" aria-label="JVM Call Stack Area">
-          <div class="box-header">
-            <div class="box-title-group">
-              <span class="box-title">Stack</span>
-            </div>
-
-            <div class="box-header-meta">
-              <div class="stack-meta-pill">
-                <span class="thread-badge">Thread: [main]</span>
-                <span class="frame-badge">Frames: <strong id="stack-frame-count">1</strong></span>
-              </div>
-            </div>
+        <div class="box-header">
+          <div class="box-title-group">
+            <span class="box-title">Stack</span>
           </div>
 
-          <div class="box-content-scroll" id="stack-content-view">
-            <div class="stack-frames-track" id="stack-frames-container"></div>
-          </div>
-
-          <div class="box-footer-bar compact-footer">
-            <div class="memory-stat-pill">
-              <span class="stat-dot stack-dot"></span>
-              <span class="stat-text">Active LVA: <strong id="stack-lva-count">0</strong></span>
+          <div class="box-header-meta">
+            <div class="stack-meta-pill">
+              <span class="thread-badge">Thread: [main]</span>
+              <span class="frame-badge">Frames: <strong id="stack-frame-count">1</strong></span>
             </div>
           </div>
-        </section>
+        </div>
+
+        <div class="box-content-scroll" id="stack-content-view">
+          <div class="stack-frames-track" id="stack-frames-container"></div>
+        </div>
+
+        <div class="box-footer-bar compact-footer">
+          <div class="memory-stat-pill">
+            <span class="stat-dot stack-dot"></span>
+            <span class="stat-text">Active LVA: <strong id="stack-lva-count">0</strong></span>
+          </div>
+        </div>
+      </section>
 
     </div>
 
