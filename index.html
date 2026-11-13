@@ -4,15 +4,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>A Real-Time JRE Visualizer — Metaspace, Heap, Stack & GC</title>
+  <title>A Real-Time JRE Visualizer, Metaspace, Heap, Stack & GC</title>
   <meta name="description"
-    content="An interactive real-time Java Runtime Environment (JRE) memory visualizer with scroll-scrubbed hardware assembly animation, Metaspace, Heap, Stack, and live Garbage Collection simulation.">
+    content="A Java Runtime Environment memory visualizer. Inspect Metaspace, Heap, Stack, and Garbage Collection in real time.">
 
   <!-- Modern Typography Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Mansalva&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap"
     rel="stylesheet">
 
   <!-- Core Stylesheet -->
@@ -21,47 +21,32 @@
 
 <body>
 
-  <!-- Background Ambient Glows -->
-  <div class="ambient-glow glow-1"></div>
-  <div class="ambient-glow glow-2"></div>
-  <div class="ambient-glow glow-3"></div>
-
-
   <!-- ========================================================================= -->
-  <!-- 1. LANDING SECTION: Scroll-Scrubbed Assembly Animation + Glossy Hero     -->
+  <!-- 1. LANDING SECTION: Static Retro Computer Hero & Ambient Grain            -->
   <!-- ========================================================================= -->
   <section class="landing-scroll-track" id="landing-section">
-    <div class="landing-sticky-viewport" class="grain-overlay">
+    <!-- Fog Patches: very large, soft, low-contrast (#E6F2FB and #A9D2EE) -->
+    <div class="landing-fog fog-1"></div>
+    <div class="landing-fog fog-2"></div>
+    <div class="landing-fog fog-3"></div>
+    <div class="landing-fog fog-4"></div>
 
-      <!-- Canvas for 240-frame scroll-scrubbed assembly animation (High-DPI Razor Sharp) -->
-      <canvas id="assembly-canvas" class="assembly-canvas"></canvas>
+    <div class="landing-sticky-viewport">
 
-      <div class="grain-overlay"></div>
+      <!-- Animated Grain: fixed full-screen canvas behind text -->
+      <canvas id="grain-canvas" class="grain-canvas" aria-hidden="true"></canvas>
 
-      <!-- Preloader / Progress overlay -->
-      <div class="canvas-loader" id="canvas-loader">
-        <div class="loader-spinner"></div>
-        <div class="loader-text">Loading (<span id="load-progress">0%</span>)...</div>
-      </div>
-
-      <!-- Hero Overlay Content (Clean, glossy font treatment & rounded pill aesthetic) -->
+      <!-- Hero Overlay Content -->
       <div class="hero-overlay-content" id="hero-overlay">
 
         <!-- Center/Left Hero Typography -->
         <div class="hero-text-block">
-          <div class="hero-badge">
-            <span class="pulse-emerald"></span>
-            <span class="badge-label">JVM EXECUTION ARCHITECTURE</span>
-          </div>
           <h1 class="glossy-headline">A Real-Time JRE Visualizer.</h1>
           <p class="glossy-subline">Happy Learning.</p>
-          <p class="hero-description">
-            Experience Java memory internals unfolding in real-time. Watch bytecode load into Metaspace, dynamic
-            references allocate on the Heap, and stack frames push and pop with micro-precision.
-          </p>
+          <p class="hero-description">Write Java and watch Metaspace, the stack and the heap change as you type.</p>
 
           <div class="hero-cta-row">
-            <button class="pill-action-btn primary-glow" id="hero-explore-btn">
+            <button class="pill-action-btn" id="hero-explore-btn">
               <span class="btn-icon">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round" stroke-linejoin="round">
@@ -73,56 +58,38 @@
           </div>
         </div>
 
-        <!-- Floating Glass Aesthetic Cards with Java Architecture Graphics -->
+        <!-- Static Image of the Retro Computer on the right, vertically centred -->
+        <div class="hero-image-wrap">
+          <img src="assets/hero.jpg" alt="Retro Computer JRE Visualizer" class="hero-retro-img" />
+        </div>
+
+        <!-- Two Flat, Solid, Opaque Cards on the Right -->
         <div class="floating-cards-column">
-          <!-- Card 1: Java JVM Runtime & Bytecode Engine -->
-          <div class="frosted-glass-card card-top float-anim-1">
-            <div class="card-image-wrapper">
-              <img src="assets/java_jvm_engine.svg" alt="Java JVM Runtime Engine" class="java-card-img" />
-              <div class="card-badge-floating">
-                <span>01</span>
-              </div>
-            </div>
-            <div class="card-content">
-              <span class="card-micro-tag">CORE ARCHITECTURE</span>
-              <h3 class="card-title">JVM Bytecode &amp; Class Loading</h3>
-              <p class="card-text">Classes compile to bytecode and load into Metaspace with instant symbol resolution.
-              </p>
+          <!-- Tag 1: The Heap -->
+          <div class="name-tag tag-1">
+            <div class="name-tag-band">HELLO, I AM</div>
+            <div class="name-tag-body">
+              <div class="name-tag-main">The Heap</div>
+              <div class="name-tag-sub">Where every new object lives.</div>
             </div>
           </div>
 
-          <!-- Card 2: Java Real-Time Garbage Collection -->
-          <div class="frosted-glass-card card-bottom float-anim-2">
-            <div class="card-image-wrapper">
-              <img src="assets/java_gc_memory.svg" alt="Java Garbage Collection" class="java-card-img" />
-              <div class="card-badge-floating">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path
-                    d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" />
-                </svg>
-              </div>
-            </div>
-            <div class="card-content">
-              <span class="card-micro-tag">REAL-TIME GC ENGINE</span>
-              <h3 class="card-title">Live 2ms Garbage Collection</h3>
-              <p class="card-text">Continuous root tracing scans Metaspace and Stack roots to reclaim orphaned heap
-                objects instantly.</p>
+          <!-- Tag 2: The Garbage Collector -->
+          <div class="name-tag tag-2">
+            <div class="name-tag-band">HELLO, I AM</div>
+            <div class="name-tag-body">
+              <div class="name-tag-main">The Garbage Collector</div>
+              <div class="name-tag-sub">I clean up what nothing points to.</div>
             </div>
           </div>
         </div>
 
       </div>
 
-      <!-- Scroll indicator bar at bottom of landing -->
+      <!-- Scroll hint at bottom of landing -->
       <div class="scroll-scrub-indicator" id="scroll-scrub-indicator">
-        <div class="scrub-track">
-          <div class="scrub-progress-bar" id="scrub-progress-bar"></div>
-        </div>
         <div class="scrub-label">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M7 13l5 5 5-5M7 6l5 5 5-5" />
-          </svg>
-          <span>SCROLL TO PLAY HARDWARE ASSEMBLY &amp; ENTER MEMORY DASHBOARD</span>
+          <span>Scroll to the visualiser</span>
         </div>
       </div>
 
@@ -139,22 +106,25 @@
     <section class="dashboard-toolbar-card" aria-label="Visualizer Controls">
       <div class="toolbar-left">
         <div class="dashboard-title-pill">
+          <svg class="pixel-coffee-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2" y="1" width="2" height="2" fill="#F9C62C"/><rect x="6" y="0" width="2" height="2" fill="#F9C62C"/><rect x="2" y="4" width="10" height="2" fill="#131313"/><rect x="2" y="6" width="10" height="8" fill="#FFFFFF" stroke="#131313" stroke-width="1"/><rect x="12" y="6" width="3" height="4" fill="#FFFFFF" stroke="#131313" stroke-width="1"/><rect x="4" y="14" width="8" height="2" fill="#131313"/>
+          </svg>
           <span class="live-dot-pulse"></span>
-          <span class="toolbar-title-text">JRE RUNTIME ENGINE v21.0</span>
+          <span class="toolbar-title-text">JRE 21 Visualizer</span>
         </div>
 
         <!-- Presets Selector Dropdown -->
         <div class="preset-selector-group">
-          <label for="code-preset-select" class="preset-label">SCENARIO PRESETS:</label>
+          <label for="code-preset-select" class="preset-label">Presets:</label>
           <div class="custom-select-wrapper">
             <select id="code-preset-select" class="preset-select" aria-label="Select Java Execution Scenario">
-              <option value="basic_vars">1. Primitives &amp; Reference Allocation</option>
-              <option value="method_stack">2. Method Invocation &amp; Call Stack Frames</option>
-              <option value="gc_orphans" selected>3. Garbage Collection &amp; Orphaned Objects</option>
-              <option value="linked_list">4. Linked List Reference Graph</option>
-              <option value="static_vs_instance">5. Metaspace Statics vs Heap Instances</option>
-              <option value="recursion">6. Recursive Stack Deep Dive</option>
-              <option value="custom">7. Custom Playground (Write Your Own!)</option>
+              <option value="basic_vars">1. Primitives and references</option>
+              <option value="method_stack">2. Method calls and stack frames</option>
+              <option value="gc_orphans" selected>3. Unreferenced heap objects and GC</option>
+              <option value="linked_list">4. Linked list references</option>
+              <option value="static_vs_instance">5. Static variables and instances</option>
+              <option value="recursion">6. Recursive calls</option>
+              <option value="custom">7. Custom code</option>
             </select>
             <span class="select-chevron">▼</span>
           </div>
@@ -168,7 +138,7 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
               <polygon points="5 3 19 12 5 21 5 3"></polygon>
             </svg>
-            <span>Run All</span>
+            <span>Run</span>
           </button>
 
           <button class="pill-btn-ctrl" id="btn-step-forward" title="Step Next Statement">
@@ -177,7 +147,7 @@
               <polygon points="5 4 15 12 5 20 5 4"></polygon>
               <line x1="19" y1="5" x2="19" y2="19"></line>
             </svg>
-            <span>Step Next</span>
+            <span>Step</span>
           </button>
 
           <button class="pill-btn-ctrl" id="btn-reset-sim" title="Reset Execution to Start">
@@ -196,7 +166,7 @@
               <polyline points="1 20 1 14 7 14"></polyline>
               <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
             </svg>
-            <span>Force GC</span>
+            <span>Run GC</span>
           </button>
         </div>
       </div>
@@ -212,13 +182,6 @@
       <section class="dashboard-box editor-box-container" id="box-editor" aria-label="Java Code Editor">
         <div class="box-header">
           <div class="box-title-group">
-            <span class="box-icon editor-icon">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="16 18 22 12 16 6"></polyline>
-                <polyline points="8 6 2 12 8 18"></polyline>
-              </svg>
-            </span>
             <span class="box-title">Java Source Editor</span>
             <span class="file-name-badge">Main.java</span>
           </div>
@@ -226,7 +189,7 @@
           <div class="box-header-meta">
             <div class="status-indicator-badge live" id="editor-status-badge">
               <span class="dot"></span>
-              <span id="editor-status-text">Live Sync Active</span>
+              <span id="editor-status-text">Active</span>
             </div>
             <button class="header-action-btn" id="btn-format-code" title="Format Java Code">Format</button>
             <button class="header-action-btn" id="btn-clear-code" title="Clear Editor">Clear</button>
@@ -275,18 +238,7 @@
         <section class="dashboard-box metaspace-box-container" id="box-metaspace" aria-label="Metaspace Area">
           <div class="box-header">
             <div class="box-title-group">
-              <span class="box-icon metaspace-icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path
-                    d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
-                  </path>
-                  <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                  <line x1="12" y1="22.08" x2="12" y2="12"></line>
-                </svg>
-              </span>
               <span class="box-title">Metaspace</span>
-              <span class="micro-badge-sub">Class Metadata</span>
             </div>
 
             <div class="box-header-meta">
@@ -317,17 +269,7 @@
         <section class="dashboard-box heap-box-container" id="box-heap" aria-label="Heap Memory Area">
           <div class="box-header">
             <div class="box-title-group">
-              <span class="box-icon heap-icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
-                  <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
-                  <line x1="6" y1="6" x2="6.01" y2="6"></line>
-                  <line x1="6" y1="18" x2="6.01" y2="18"></line>
-                </svg>
-              </span>
               <span class="box-title">Heap</span>
-              <span class="micro-badge-sub">Object Graph</span>
             </div>
 
             <div class="box-header-meta">
@@ -354,21 +296,13 @@
           </div>
         </section>
 
-        <!-- Box 3: Stack (Bottom - Underneath Heap!) -->
-        <section class="dashboard-box stack-box-container" id="box-stack" aria-label="JVM Call Stack Area">
+      </div>
+
+      <!-- Box 3: Stack (Below Editor, spanning full width) -->
+      <section class="dashboard-box stack-box-container" id="box-stack" aria-label="JVM Call Stack Area">
           <div class="box-header">
             <div class="box-title-group">
-              <span class="box-icon stack-icon">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
-                  <path
-                    d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
-                  </path>
-                </svg>
-              </span>
               <span class="box-title">Stack</span>
-              <span class="micro-badge-sub">Thread Call Stack &amp; Local Variables</span>
             </div>
 
             <div class="box-header-meta">
@@ -391,9 +325,8 @@
           </div>
         </section>
 
-      </div>
-
     </div>
+
   </main>
 
   <!-- ========================================================================= -->
@@ -404,24 +337,6 @@
       <span class="gc-pulse-dot" id="gc-pulse-dot"></span>
       <span class="gc-status-text">checking for garbage objects every 2ms</span>
     </div>
-
-    <!-- Micro statistics HUD -->
-    <div class="gc-micro-hud" id="gc-micro-hud">
-      <div class="hud-item">
-        <span class="hud-label">FREQUENCY</span>
-        <span class="hud-val">2.0 ms (500 Hz)</span>
-      </div>
-      <div class="hud-divider"></div>
-      <div class="hud-item">
-        <span class="hud-label">CYCLES</span>
-        <span class="hud-val" id="gc-cycle-count">0</span>
-      </div>
-      <div class="hud-divider"></div>
-      <div class="hud-item">
-        <span class="hud-label">RECLAIMED</span>
-        <span class="hud-val" id="gc-reclaimed-count">0 objs</span>
-      </div>
-    </div>
   </div>
 
   <!-- Object Inspector Modal -->
@@ -429,7 +344,6 @@
     <div class="inspector-modal-card">
       <div class="modal-header">
         <div class="modal-title-wrap">
-          <span class="modal-icon">📦</span>
           <h3 class="modal-title" id="modal-title">Object Inspector</h3>
         </div>
         <button class="modal-close-btn" id="modal-close-btn" aria-label="Close Inspector">✕</button>

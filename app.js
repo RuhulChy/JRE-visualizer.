@@ -1,185 +1,95 @@
 /**
  * A Real-Time JRE Visualizer
- * Core Application Logic: Ultra-High-Definition Canvas Scrubber, Java Parser, Memory Engine & GC
+ * Core Application Logic: Animated Ambient Grain, Java Parser, Memory Engine & GC
  */
 
 // =============================================================================
-// 1. CONFIGURATION & CONSTANTS
+// 1. ANIMATED GRAIN CANVAS ENGINE
 // =============================================================================
-const TOTAL_FRAMES = 240;
-const FRAME_PATH_PREFIX = 'Image frames/ezgif-frame-';
-const FRAME_PATH_EXT = '.jpg';
-const STUDIO_BG_COLOR = '#65AAB9'; // Exact studio teal/cyan background of assembly frames
-
-function formatFrameIndex(index) {
-  return String(index).padStart(3, '0');
-}
-
-// =============================================================================
-// 2. ULTRA-HIGH-DEFINITION SCROLL-SCRUBBED CANVAS ANIMATION ENGINE
-// =============================================================================
-class ScrollScrubber {
+class GrainEffect {
   constructor() {
-    this.canvas = document.getElementById('assembly-canvas');
-    this.ctx = this.canvas ? this.canvas.getContext('2d', { alpha: false, desynchronized: true }) : null;
-    this.track = document.getElementById('landing-section');
-    this.loader = document.getElementById('canvas-loader');
-    this.loadProgressEl = document.getElementById('load-progress');
-    this.frameIndicator = document.getElementById('current-frame-indicator');
-    this.progressBar = document.getElementById('scrub-progress-bar');
-    
-    this.images = [];
-    this.loadedCount = 0;
-    this.currentFrame = 0;
-    this.targetFrame = 0;
-    this.isLoaded = false;
-    
-    this.init();
+    this.canvas = document.getElementById('grain-canvas');
+    if (!this.canvas) return;
+    this.ctx = this.canvas.getContext('2d');
+    if (!this.ctx) return;
+
+    this.timer = null;
+    this.isRunning = false;
+    this.mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    this.resize = this.resize.bind(this);
+    this.renderFrame = this.renderFrame.bind(this);
+    this.updateState = this.updateState.bind(this);
+
+    this.resize();
+    window.addEventListener('resize', this.resize);
+    document.addEventListener('visibilitychange', this.updateState);
+    if (this.mediaQuery.addEventListener) {
+      this.mediaQuery.addEventListener('change', this.updateState);
+    } else if (this.mediaQuery.addListener) {
+      this.mediaQuery.addListener(this.updateState);
+    }
+
+    this.updateState();
   }
 
-  init() {
-    if (!this.canvas || !this.ctx) return;
-    this.resizeCanvas();
-    window.addEventListener('resize', () => this.resizeCanvas());
-    
-    this.preloadFrames();
-    window.addEventListener('scroll', () => this.onScroll(), { passive: true });
-    this.renderLoop();
+  resize() {
+    // Drawn at half resolution
+    const w = Math.max(1, Math.floor(window.innerWidth / 2));
+    const h = Math.max(1, Math.floor(window.innerHeight / 2));
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w;
+      this.canvas.height = h;
+    }
+    this.renderFrame();
   }
 
-  resizeCanvas() {
-    if (!this.canvas || !this.ctx) return;
-    const dpr = Math.max(1, window.devicePixelRatio || 1);
-    const displayWidth = window.innerWidth;
-    const displayHeight = window.innerHeight;
+  renderFrame() {
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+    if (w <= 0 || h <= 0) return;
 
-    // Buffer dimensions matched to device resolution
-    this.canvas.width = Math.floor(displayWidth * dpr);
-    this.canvas.height = Math.floor(displayHeight * dpr);
-    this.canvas.style.width = displayWidth + 'px';
-    this.canvas.style.height = displayHeight + 'px';
+    const imgData = this.ctx.createImageData(w, h);
+    const buf = new Uint32Array(imgData.data.buffer);
+    const len = buf.length;
 
-    this.ctx.setTransform(1, 0, 0, 1, 0, 0);
-    this.ctx.imageSmoothingEnabled = true;
-    this.ctx.imageSmoothingQuality = 'high';
+    for (let i = 0; i < len; i++) {
+      const g = (Math.random() * 256) | 0;
+      // 32-bit ABGR: alpha = 255, R = G = B = g
+      buf[i] = (255 << 24) | (g << 16) | (g << 8) | g;
+    }
 
-    if (this.images[Math.floor(this.currentFrame)] && this.images[Math.floor(this.currentFrame)].complete) {
-      this.drawFrame(Math.floor(this.currentFrame));
+    this.ctx.putImageData(imgData, 0, 0);
+  }
+
+  start() {
+    if (this.isRunning) return;
+    this.isRunning = true;
+    // Redrawn about 16 times a second (~62.5ms)
+    this.timer = setInterval(this.renderFrame, 1000 / 16);
+  }
+
+  stop() {
+    if (!this.isRunning) return;
+    this.isRunning = false;
+    if (this.timer) {
+      clearInterval(this.timer);
+      this.timer = null;
     }
   }
 
-  preloadFrames() {
-    let loadedFirst = false;
-
-    for (let i = 1; i <= TOTAL_FRAMES; i++) {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = `${FRAME_PATH_PREFIX}${formatFrameIndex(i)}${FRAME_PATH_EXT}`;
-      
-      img.onload = () => {
-        this.loadedCount++;
-        if (this.loadProgressEl) {
-          const pct = Math.round((this.loadedCount / TOTAL_FRAMES) * 100);
-          this.loadProgressEl.textContent = `${pct}%`;
-        }
-
-        if (i === 1 && !loadedFirst) {
-          loadedFirst = true;
-          this.drawFrame(0);
-        }
-
-        if (this.loadedCount === TOTAL_FRAMES) {
-          this.isLoaded = true;
-          if (this.loader) {
-            this.loader.classList.add('hidden');
-          }
-        }
-      };
-
-      img.onerror = () => {
-        this.loadedCount++;
-      };
-
-      this.images.push(img);
-    }
-  }
-
-  onScroll() {
-    if (!this.track) return;
-    const rect = this.track.getBoundingClientRect();
-    const scrollTrackHeight = this.track.offsetHeight - window.innerHeight;
-    
-    if (scrollTrackHeight <= 0) return;
-
-    const scrolledPx = -rect.top;
-    let progress = Math.max(0, Math.min(1, scrolledPx / scrollTrackHeight));
-    
-    this.targetFrame = progress * (TOTAL_FRAMES - 1);
-
-    if (this.progressBar) {
-      this.progressBar.style.width = `${(progress * 100).toFixed(1)}%`;
-    }
-  }
-
-  renderLoop() {
-    const diff = this.targetFrame - this.currentFrame;
-    if (Math.abs(diff) > 0.001) {
-      this.currentFrame += diff * 0.22;
+  updateState() {
+    const shouldPause = document.hidden || this.mediaQuery.matches;
+    if (shouldPause) {
+      this.stop();
     } else {
-      this.currentFrame = this.targetFrame;
+      this.start();
     }
-
-    const frameIdx = Math.max(0, Math.min(TOTAL_FRAMES - 1, Math.round(this.currentFrame)));
-    this.drawFrame(frameIdx);
-
-    if (this.frameIndicator) {
-      this.frameIndicator.textContent = `FRAME ${formatFrameIndex(frameIdx + 1)} / ${TOTAL_FRAMES}`;
-    }
-
-    requestAnimationFrame(() => this.renderLoop());
-  }
-
-  drawFrame(index) {
-    if (!this.ctx || !this.canvas) return;
-    const img = this.images[index];
-    if (!img || !img.complete || img.naturalWidth === 0) return;
-
-    const canvasW = this.canvas.width;
-    const canvasH = this.canvas.height;
-
-    this.ctx.imageSmoothingEnabled = true;
-    this.ctx.imageSmoothingQuality = 'high';
-
-    // Seamless studio background fill matching the 3D render environment
-    this.ctx.fillStyle = STUDIO_BG_COLOR;
-    this.ctx.fillRect(0, 0, canvasW, canvasH);
-
-    // Aspect calculations (fit/contain to show entire vintage assembly cleanly)
-    const imgRatio = img.naturalWidth / img.naturalHeight;
-    const canvasRatio = canvasW / canvasH;
-
-    let drawW, drawH, drawX, drawY;
-
-    if (canvasRatio > imgRatio) {
-      // Screen is wider than 16:9
-      drawH = canvasH;
-      drawW = canvasH * imgRatio;
-      drawX = (canvasW - drawW) / 2;
-      drawY = 0;
-    } else {
-      // Screen is taller than 16:9
-      drawW = canvasW;
-      drawH = canvasW / imgRatio;
-      drawX = 0;
-      drawY = (canvasH - drawH) / 2;
-    }
-
-    this.ctx.drawImage(img, Math.round(drawX), Math.round(drawY), Math.round(drawW), Math.round(drawH));
   }
 }
 
 // =============================================================================
-// 3. JAVA INTERPRETER & MEMORY SIMULATION ENGINE
+// 2. JAVA INTERPRETER & MEMORY SIMULATION ENGINE
 // =============================================================================
 
 const PRESETS = {
@@ -507,7 +417,7 @@ class JavaInterpreter {
 
     if (line.includes('System.gc()')) {
       this.markGarbage(state);
-      this.addSnapshot(state, lineNum, 'Invoked System.gc() — scanning roots');
+      this.addSnapshot(state, lineNum, 'Invoked System.gc(), scanning roots');
       const reclaimed = state.heap.objects.filter(o => o.isGarbage).length;
       state.heap.objects = state.heap.objects.filter(o => !o.isGarbage);
       state.consoleLogs.push({ type: 'gc', text: `[GC Mark-Sweep] Swept ${reclaimed} unreachable object(s)` });
@@ -859,6 +769,7 @@ class JREVisualizerApp {
 
     const jumpBtn = document.getElementById('quick-jump-dashboard');
     const heroBtn = document.getElementById('hero-explore-btn');
+    const scrollHint = document.getElementById('scroll-scrub-indicator');
     if (jumpBtn) {
       jumpBtn.addEventListener('click', () => {
         document.getElementById('dashboard-section')?.scrollIntoView({ behavior: 'smooth' });
@@ -866,6 +777,11 @@ class JREVisualizerApp {
     }
     if (heroBtn) {
       heroBtn.addEventListener('click', () => {
+        document.getElementById('dashboard-section')?.scrollIntoView({ behavior: 'smooth' });
+      });
+    }
+    if (scrollHint) {
+      scrollHint.addEventListener('click', () => {
         document.getElementById('dashboard-section')?.scrollIntoView({ behavior: 'smooth' });
       });
     }
@@ -1022,7 +938,7 @@ class JREVisualizerApp {
     if (!state) return;
 
     if (this.currentExecLineTag) {
-      this.currentExecLineTag.textContent = `Line: ${state.currentLine} — ${state.description || ''}`;
+      this.currentExecLineTag.textContent = `Line: ${state.currentLine}, ${state.description || ''}`;
     }
 
     this.updateGutterAndHighlight(this.codeInput.value);
@@ -1328,6 +1244,6 @@ class JREVisualizerApp {
 // 5. APPLICATION BOOTSTRAP
 // =============================================================================
 document.addEventListener('DOMContentLoaded', () => {
-  window.scrubber = new ScrollScrubber();
+  window.grainEffect = new GrainEffect();
   window.jreApp = new JREVisualizerApp();
 });
